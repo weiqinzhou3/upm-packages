@@ -117,7 +117,6 @@ for rel in [
             "max_memory_usage",
             "max_execution_time",
             "log_queries",
-            "max_concurrent_queries",
         }:
             raise SystemExit(f"{rel} contains unapproved dynamic setting: {item['key']}")
 PY
@@ -151,12 +150,24 @@ validate_agent() {
   pass "ClickHouse agent image Dockerfile contains unit-agent and client"
 }
 
+ensure_chart_dependencies() {
+  local chart_dir="$1"
+  local output_file="$2"
+  if compgen -G "${chart_dir}/charts/common-*.tgz" >/dev/null || [[ -d "${chart_dir}/charts/common" ]]; then
+    return 0
+  fi
+  helm dependency build "$chart_dir" >"$output_file" 2>&1 ||
+    helm dependency update "$chart_dir" >>"$output_file" 2>&1
+}
+
 validate_helm() {
   command -v helm >/dev/null 2>&1 || fail "helm command is required"
   local tmpdir
   tmpdir="$(mktemp -d)"
   trap 'rm -rf "${tmpdir}"' RETURN
 
+  ensure_chart_dependencies "${ROOT_DIR}/clickhouse/26.3.9.8/charts" "${tmpdir}/clickhouse-helm-dependency.out" || return
+  ensure_chart_dependencies "${ROOT_DIR}/clickhouse-keeper/26.3.9.8/charts" "${tmpdir}/clickhouse-keeper-helm-dependency.out" || return
   helm lint "${ROOT_DIR}/clickhouse/26.3.9.8/charts" >"${tmpdir}/clickhouse-helm-lint.out" || return
   helm lint "${ROOT_DIR}/clickhouse-keeper/26.3.9.8/charts" >"${tmpdir}/clickhouse-keeper-helm-lint.out" || return
   helm template test-clickhouse "${ROOT_DIR}/clickhouse/26.3.9.8/charts" >"${tmpdir}/clickhouse-render.yaml" || return

@@ -10,6 +10,13 @@
   <tcp_port>{{ getenv "CLICKHOUSE_TCP_PORT" "9000" }}</tcp_port>
   <http_port>{{ getenv "CLICKHOUSE_HTTP_PORT" "8123" }}</http_port>
   <interserver_http_port>{{ getenv "CLICKHOUSE_INTERSERVER_PORT" "9009" }}</interserver_http_port>
+  <prometheus>
+    <endpoint>{{ getenv "CLICKHOUSE_METRICS_PATH" "/metrics" }}</endpoint>
+    <port>{{ getenv "CLICKHOUSE_METRICS_PORT" "9363" }}</port>
+    <metrics>true</metrics>
+    <events>true</events>
+    <asynchronous_metrics>true</asynchronous_metrics>
+  </prometheus>
   <path>{{ getenv "CLICKHOUSE_DATA_DIR" }}/</path>
   <tmp_path>{{ getenv "CLICKHOUSE_DATA_DIR" }}/tmp/</tmp_path>
   <user_files_path>{{ getenv "CLICKHOUSE_DATA_DIR" }}/user_files/</user_files_path>
@@ -56,18 +63,30 @@
       <max_memory_usage>{{ getv "/settings/max_memory_usage" }}</max_memory_usage>
       <max_execution_time>{{ getv "/settings/max_execution_time" }}</max_execution_time>
       <log_queries>{{ getv "/settings/log_queries" }}</log_queries>
-      <max_concurrent_queries>{{ getv "/settings/max_concurrent_queries" }}</max_concurrent_queries>
     </default>
   </profiles>
 
+{{- $adminSecretName := getenv "CLICKHOUSE_ADMIN_SECRET_NAME" (getenv "SECRET_NAME") }}
+{{- $adminPasswordKey := getenv "CLICKHOUSE_ADMIN_PASSWORD_KEY" "CLICKHOUSE_ADMIN_PASSWORD" }}
+{{- $adminPasswordSha256 := sha256sum (AESCTRDecrypt (secretRead $adminSecretName (getenv "NAMESPACE") $adminPasswordKey)) }}
   <users>
     <default>
+      <password_sha256_hex>{{ $adminPasswordSha256 }}</password_sha256_hex>
+      <profile>default</profile>
+      <networks>
+        <ip>127.0.0.1</ip>
+        <ip>::1</ip>
+      </networks>
+      <access_management>0</access_management>
+    </default>
+    <admin>
+      <password_sha256_hex>{{ $adminPasswordSha256 }}</password_sha256_hex>
       <profile>default</profile>
       <networks>
         <ip>::/0</ip>
       </networks>
       <access_management>1</access_management>
-    </default>
+    </admin>
   </users>
 
   <backups>

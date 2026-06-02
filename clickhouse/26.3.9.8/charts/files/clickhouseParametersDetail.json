@@ -42,16 +42,5 @@
     "default": "1",
     "desc_en": "Enable or disable query logging.",
     "desc_zh": "启用或禁用查询日志。"
-  },
-  {
-    "key": "max_concurrent_queries",
-    "scope": "Global",
-    "section": "settings",
-    "type": "Integer",
-    "dynamic": true,
-    "range": "1-100000",
-    "default": "100",
-    "desc_en": "Maximum number of concurrently running queries.",
-    "desc_zh": "允许同时运行的最大查询数。"
   }
 ]
