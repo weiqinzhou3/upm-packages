@@ -39,6 +39,11 @@ template:
           - "-c"
           - "service-ctl.sh initialize"
         env:
+          - name: UNIT_SN
+            valueFrom:
+              fieldRef:
+                apiVersion: "v1"
+                fieldPath: "metadata.labels['unit-operator/unit.sn']"
           - name: UNIT_COUNT
             valueFrom:
               fieldRef:
@@ -63,6 +68,12 @@ template:
             value: "$(DATA_MOUNT)/data"
           - name: CLICKHOUSE_CONF_DIR
             value: "$(DATA_MOUNT)/conf"
+          - name: CLICKHOUSE_CLUSTER_NAME
+            value: {{ .Values.cluster.name | default "upm_cluster" | quote }}
+          - name: CLICKHOUSE_SHARDS
+            value: {{ .Values.topology.shards | default 1 | quote }}
+          - name: CLICKHOUSE_REPLICAS_PER_SHARD
+            value: {{ .Values.topology.replicasPerShard | default 2 | quote }}
           - name: AES_SECRET_KEY
             valueFrom:
               secretKeyRef:
@@ -95,6 +106,11 @@ template:
           - containerPort: 9363
             name: metrics
         env:
+          - name: UNIT_SN
+            valueFrom:
+              fieldRef:
+                apiVersion: "v1"
+                fieldPath: "metadata.labels['unit-operator/unit.sn']"
           - name: UNIT_COUNT
             valueFrom:
               fieldRef:
@@ -119,6 +135,12 @@ template:
             value: "$(DATA_MOUNT)/data"
           - name: CLICKHOUSE_CONF_DIR
             value: "$(DATA_MOUNT)/conf"
+          - name: CLICKHOUSE_CLUSTER_NAME
+            value: {{ .Values.cluster.name | default "upm_cluster" | quote }}
+          - name: CLICKHOUSE_SHARDS
+            value: {{ .Values.topology.shards | default 1 | quote }}
+          - name: CLICKHOUSE_REPLICAS_PER_SHARD
+            value: {{ .Values.topology.replicasPerShard | default 2 | quote }}
           - name: NAMESPACE
             valueFrom:
               fieldRef:
@@ -158,7 +180,7 @@ template:
           - name: CLICKHOUSE_KEEPER_PORT
             value: "9181"
           - name: CLICKHOUSE_KEEPER_UNIT_COUNT
-            value: "3"
+            value: {{ .Values.keeper.replicas | default 3 | quote }}
           - name: CLICKHOUSE_ADMIN_PASSWORD_KEY
             value: CLICKHOUSE_ADMIN_PASSWORD
           - name: CLICKHOUSE_ADMIN_USER
@@ -226,6 +248,11 @@ template:
               fieldRef:
                 apiVersion: "v1"
                 fieldPath: "metadata.labels['unit-operator/unitset.units.count']"
+          - name: UNIT_SN
+            valueFrom:
+              fieldRef:
+                apiVersion: "v1"
+                fieldPath: "metadata.labels['unit-operator/unit.sn']"
           - name: DATA_MOUNT
             valueFrom:
               fieldRef:
@@ -251,6 +278,12 @@ template:
             value: "$(DATA_MOUNT)/data"
           - name: CLICKHOUSE_CONF_DIR
             value: "$(DATA_MOUNT)/conf"
+          - name: CLICKHOUSE_CLUSTER_NAME
+            value: {{ .Values.cluster.name | default "upm_cluster" | quote }}
+          - name: CLICKHOUSE_SHARDS
+            value: {{ .Values.topology.shards | default 1 | quote }}
+          - name: CLICKHOUSE_REPLICAS_PER_SHARD
+            value: {{ .Values.topology.replicasPerShard | default 2 | quote }}
           - name: NAMESPACE
             valueFrom:
               fieldRef:
@@ -290,7 +323,7 @@ template:
           - name: CLICKHOUSE_KEEPER_PORT
             value: "9181"
           - name: CLICKHOUSE_KEEPER_UNIT_COUNT
-            value: "3"
+            value: {{ .Values.keeper.replicas | default 3 | quote }}
           - name: CLICKHOUSE_HOST
             value: "127.0.0.1"
           - name: CLICKHOUSE_PORT

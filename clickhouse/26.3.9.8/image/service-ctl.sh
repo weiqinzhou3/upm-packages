@@ -96,8 +96,7 @@ initialize() {
   require_env CLICKHOUSE_CONF_DIR "$function_name"
   require_env UNIT_COUNT "$function_name"
   case "$UNIT_COUNT" in
-    2|3) ;;
-    *) die "$EXIT_INVALID_UNIT_COUNT" "$function_name" "ClickHouse supports 2 or 3 replicas, got ${UNIT_COUNT}" ;;
+    ''|0|*[!0-9]*) die "$EXIT_INVALID_UNIT_COUNT" "$function_name" "ClickHouse UNIT_COUNT must be a positive integer, got ${UNIT_COUNT}" ;;
   esac
   mkdir -p \
     "$CLICKHOUSE_DATA_DIR" \

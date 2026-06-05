@@ -1,3 +1,12 @@
+{{- $topology := .Values.topology | default dict -}}
+{{- $shards := int (default 1 (get $topology "shards")) -}}
+{{- $replicasPerShard := int (default 2 (get $topology "replicasPerShard")) -}}
+{{- if lt $shards 1 -}}
+{{- fail "clickhouse topology.shards must be >= 1" -}}
+{{- end -}}
+{{- if lt $replicasPerShard 1 -}}
+{{- fail "clickhouse topology.replicasPerShard must be >= 1" -}}
+{{- end -}}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -9,4 +18,4 @@ metadata:
     version: {{ .Chart.AppVersion | quote }}
 data:
   clickhouse: |
-{{ .Files.Get "files/clickhouseTemplate.tpl" | indent 4 }}
+{{ tpl (.Files.Get "files/clickhouseTemplate.tpl") . | indent 4 }}

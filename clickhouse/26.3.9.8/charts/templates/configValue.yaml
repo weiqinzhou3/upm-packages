@@ -10,3 +10,10 @@ metadata:
 data:
   clickhouse: |
 {{ .Files.Get "files/clickhouseValue.yaml" | indent 4 }}
+    cluster:
+      name: {{ .Values.cluster.name | default "upm_cluster" | quote }}
+    topology:
+      shards: {{ .Values.topology.shards | default 1 | quote }}
+      replicasPerShard: {{ .Values.topology.replicasPerShard | default 2 | quote }}
+    keeper:
+      replicas: {{ .Values.keeper.replicas | default 3 | quote }}
